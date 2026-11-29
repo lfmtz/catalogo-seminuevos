@@ -103,3 +103,14 @@
   .v-tarjeta { width: 116px; aspect-ratio: 4 / 3; }
   .v-tarjeta-txt { font-size: 9px; letter-spacing: 0.1em; left: 8px; bottom: 7px; }
 }
+
+/* ---------- Miniaturas sin recorte: horizontales (4:3) y con relleno difuminado si hace falta ---------- */
+.v-tarjeta { aspect-ratio: 4 / 3; width: 168px; isolation: isolate; }
+.v-tarjeta img { position: relative; z-index: 0; }
+.v-tarjeta--ajustada::before {
+  content: ""; position: absolute; inset: -16px; z-index: -1;
+  background: var(--foto) center / cover no-repeat;
+  filter: blur(14px) brightness(0.5);
+}
+.v-tarjeta--ajustada img { object-fit: contain; }
+@media (max-width: 899px) { .v-tarjeta { width: 124px; } }

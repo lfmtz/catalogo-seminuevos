@@ -68,7 +68,7 @@
     img.onload = () => {
       const r = img.naturalWidth / img.naturalHeight;
       const caja = v.clientWidth / (v.clientHeight || 1);
-      if (Math.abs(r - caja) / caja > 0.15) c.classList.add("foto-estrecha");
+      if (Math.abs(r - caja) / caja > 0.03) c.classList.add("foto-estrecha");
     };
     img.src = a.fotos[0];
     c.append(img);
@@ -115,6 +115,14 @@
       img.loading = k <= 3 ? "eager" : "lazy";
       img.decoding = "async";
       img.referrerPolicy = "no-referrer";
+      // Miniatura sin recorte: si la foto no tiene la forma de la tarjeta, va completa
+      // sobre la misma foto difuminada.
+      b.style.setProperty("--foto", `url("${a.fotos[0]}")`);
+      img.onload = () => {
+        const r = img.naturalWidth / img.naturalHeight;
+        const caja = b.clientWidth / (b.clientHeight || 1);
+        if (Math.abs(r - caja) / caja > 0.02) b.classList.add("v-tarjeta--ajustada");
+      };
       img.src = a.fotos[0];
       const t = document.createElement("span");
       t.className = "v-tarjeta-txt";

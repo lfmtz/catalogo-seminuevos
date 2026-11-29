@@ -658,7 +658,7 @@ function montarCarrusel(t, auto, prioridad) {
 function ajustarFoto(fig, img) {
   const foto = img.naturalWidth / img.naturalHeight;
   const caja = fig.clientWidth / fig.clientHeight || 4 / 3;
-  if (!foto || Math.abs(foto - caja) / caja < 0.08) return; // casi igual: llenar normal
+  if (!foto || Math.abs(foto - caja) / caja < 0.02) return; // misma forma: llenar normal
   fig.classList.add("foto--ajustada");
   fig.style.setProperty("--foto", `url("${img.currentSrc || img.src}")`.replace(/[\n\r]/g, ""));
 }
