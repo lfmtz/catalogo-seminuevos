@@ -619,7 +619,10 @@ function montarCarrusel(t, auto, prioridad) {
     // La primera foto de la primera tarjeta carga normal; todo lo demás es diferido.
     img.loading = prioridad && n === 0 ? "eager" : "lazy";
     if (prioridad && n === 0) img.fetchPriority = "high";
-    img.onload = () => fig.classList.add("lista");
+    img.onload = () => {
+      ajustarFoto(fig, img);
+      fig.classList.add("lista");
+    };
     // Foto rota: se quita del carrusel; si no queda ninguna, se muestra el placeholder.
     img.onerror = () => { fig.replaceWith(); refrescar(); };
     if (n === 0) img.src = src;
@@ -647,6 +650,17 @@ function montarCarrusel(t, auto, prioridad) {
     if (e.key === "ArrowLeft") { e.preventDefault(); izq.click(); }
   });
   refrescar();
+}
+
+// Fotos que no tienen la forma del recuadro (panorámicas 16:9, cuadradas…): en lugar de recortar
+// el frente/atrás del auto, se muestran completas y el espacio sobrante se rellena con la misma
+// foto difuminada (no se descarga nada extra). Las 4:3 siguen llenando el recuadro normal.
+function ajustarFoto(fig, img) {
+  const foto = img.naturalWidth / img.naturalHeight;
+  const caja = fig.clientWidth / fig.clientHeight || 4 / 3;
+  if (!foto || Math.abs(foto - caja) / caja < 0.08) return; // casi igual: llenar normal
+  fig.classList.add("foto--ajustada");
+  fig.style.setProperty("--foto", `url("${img.currentSrc || img.src}")`.replace(/[\n\r]/g, ""));
 }
 
 function sinFoto(nombre) {

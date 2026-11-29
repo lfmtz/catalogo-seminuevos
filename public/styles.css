@@ -501,3 +501,12 @@ section[id] { scroll-margin-top: 96px; }
 .fin--si { background: rgba(34, 197, 94, 0.1); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.25); }
 .fin--consultar { background: var(--ambar-suave); color: #fcd38a; border: 1px solid rgba(245, 165, 36, 0.3); }
 .fin--contado { background: rgba(56, 189, 248, 0.1); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.3); }
+
+/* ---------- Fotos con otra forma (panorámicas o cuadradas): completas, sin recorte ---------- */
+.foto--ajustada img { object-fit: contain; z-index: 1; }
+.foto--ajustada::after {
+  content: ""; position: absolute; inset: -24px;
+  background: var(--foto) center / cover no-repeat;
+  filter: blur(22px) brightness(0.55) saturate(1.1);
+  transform: scale(1.05);
+}
