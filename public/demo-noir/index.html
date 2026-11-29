@@ -16,6 +16,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@300;400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../styles.css">
   <link rel="stylesheet" href="tema.css">
+  <link rel="stylesheet" href="vitrina.css">
 </head>
 <body>
   <!-- ===================== ACCESO ===================== -->
@@ -62,6 +63,21 @@
     </header>
 
     <main>
+      <!-- PROTOTIPO: vitrina animada de autos destacados (ver vitrina.js) -->
+      <section id="vitrina" class="vitrina" tabindex="0" aria-roledescription="carrusel" aria-label="Autos destacados" hidden>
+        <div class="vitrina-escena">
+          <div class="vitrina-fondo"></div>
+          <div class="vitrina-progreso" aria-hidden="true"><span></span></div>
+          <div class="contenedor vitrina-interior">
+            <div class="vitrina-texto" aria-live="polite"></div>
+            <div class="vitrina-lado">
+              <p class="vitrina-contador" aria-hidden="true"></p>
+              <div class="vitrina-tarjetas" role="group" aria-label="Siguientes autos"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <!-- Portada -->
       <section id="inicio" class="portada">
         <div class="portada-fondo" aria-hidden="true">
@@ -237,5 +253,6 @@
 
   <script src="config.js"></script>
   <script src="../app.js"></script>
+  <script src="vitrina.js"></script>
 </body>
 </html>
