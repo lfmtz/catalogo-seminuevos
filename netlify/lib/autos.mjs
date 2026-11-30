@@ -67,6 +67,16 @@ function urlFoto(v) {
   return t;
 }
 
+// Pone primero la foto elegida como portada (columna "Foto portada", número 1–5) y quita vacías.
+function ordenarFotos(fotos, portada) {
+  const lista = [...fotos];
+  if (portada >= 1 && portada <= lista.length && lista[portada - 1]) {
+    const [elegida] = lista.splice(portada - 1, 1);
+    lista.unshift(elegida);
+  }
+  return lista.filter(Boolean).slice(0, 5);
+}
+
 // Letra de la referencia de WhatsApp. Primero se busca en la pestaña "Cuentas" (columna "Letra");
 // si la cuenta no está ahí: "Nissan…" → N · "Chevrolet…" → C · "…Kasa…" → K · vacío → A.
 function letraCuenta(v, letras = {}) {
@@ -127,6 +137,8 @@ export function filasAAutos(filas, origen = "agencia", letras = {}) {
     bajo: buscarColumna(enc, "bajo de precio", "bajo precio"),
     pago: buscarColumna(enc, "forma de pago", "pago"),
     cuenta: buscarColumna(enc, "cuenta", "agencia"),
+    // Número de foto (1–5) que debe salir primero; sirve cuando la Foto 1 es un acercamiento
+    portada: buscarColumna(enc, "foto portada", "portada"),
     // Ficha (opcionales: si no existen o están vacías, se deduce del título)
     motor: buscarColumna(enc, "motor"),
     transmision: buscarColumna(enc, "transmision"),
@@ -177,7 +189,7 @@ export function filasAAutos(filas, origen = "agencia", letras = {}) {
       km: col.km !== -1 ? numero(f[col.km]) : null,
       visto: col.visto !== -1 ? fecha(f[col.visto]) : "",
       fila, // sirve para desempatar: lo agregado más abajo en la hoja es más nuevo
-      fotos: colFotos.map((i) => urlFoto(f[i])).filter(Boolean).slice(0, 5),
+      fotos: ordenarFotos(colFotos.map((i) => urlFoto(f[i])), numero(valor(f, col.portada))),
       bajoPrecio:
         (col.bajo !== -1 && verdadero(f[col.bajo])) ||
         (anterior !== null && precio !== null && precio < anterior),

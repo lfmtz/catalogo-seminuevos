@@ -145,3 +145,16 @@ Los cambios aparecen en el catálogo en máximo 5 minutos.
 - **Financiamiento** (en `netlify/lib/ficha.mjs`): agencia con 6 años o menos → "Se puede financiar";
   más de 6 años → "Pregunta por opciones de pago"; particulares → "Solo contado".
 - **Nunca** se publican número de serie, teléfonos ni la descripción de la agencia.
+
+---
+
+## Foto de portada (cuando la Foto 1 es un acercamiento)
+
+Algunas agencias ponen como primera foto un acercamiento (solo el frente o una llanta).
+El catálogo ya muestra cada foto completa, pero no puede "alejar" una foto tomada de cerca.
+
+- Columna **`Foto portada`** (en `Hoja 1` y en `Clientes`): número **1–5** de la foto que debe salir primero.
+  Vacía = se usa la Foto 1. Ej.: el Onix 6661083786 tiene `2` (la Foto 2 muestra el auto completo de lado).
+- Instrucción para la tarea diaria (chat de Chrome): *"Al agregar un auto nuevo, revisa la Foto 1. Si no se ve
+  el auto completo (acercamiento, solo una parte, interior o llanta), escribe en 'Foto portada' el número de la
+  primera foto donde sí se vea completo, de preferencia de frente-lado (3/4)."*
