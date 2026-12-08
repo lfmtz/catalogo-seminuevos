@@ -44,3 +44,13 @@ input:not([type]), select, textarea { font:inherit; color:inherit; background:va
 main > h2 { margin:24px 0 10px; }
 .alerta { color:var(--ambar); margin-bottom:12px; }
 main > .enlaces { margin-bottom:16px; }
+
+.columna-lista h2 { margin:24px 0 10px; }
+
+/* ---------- Laptop: formulario a la izquierda y publicados a la derecha ---------- */
+@media (min-width:900px) {
+  .particulares main { max-width:1040px; display:grid; grid-template-columns:minmax(0,3fr) minmax(0,2fr); column-gap:40px; align-items:start; }
+  .particulares main > .enlaces, .particulares main > h1, .particulares main > .alerta { grid-column:1 / -1; }
+  .particulares #fotos { grid-template-columns:repeat(5,1fr); }
+  .particulares .columna-lista h2 { margin-top:12px; }
+}

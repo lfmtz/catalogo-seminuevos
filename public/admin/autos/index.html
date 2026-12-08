@@ -8,12 +8,13 @@
   <title>Autos particulares</title>
   <link rel="stylesheet" href="/admin/admin.css">
 </head>
-<body>
+<body class="particulares">
   <main>
     <div class="enlaces"><a href="/admin/">‹ Agencias</a><a href="/" target="_blank" rel="noopener">Ver catálogo</a></div>
     <h1>Autos <span>particulares</span></h1>
     <p id="oculto" class="alerta" hidden>Ojo: "Particulares" está apagado. Enciéndelo en Agencias para que se vean.</p>
 
+    <div class="columna-alta">
     <form id="alta">
       <h2>Fotos <small>(1 a 5, la primera es la portada)</small></h2>
       <div class="botones">
@@ -46,9 +47,12 @@
     </form>
 
     <p id="aviso" role="status">Cargando…</p>
+    </div>
 
-    <h2>Ya publicados</h2>
-    <ul id="lista"></ul>
+    <section class="columna-lista">
+      <h2>Ya publicados</h2>
+      <ul id="lista"></ul>
+    </section>
   </main>
   <script src="/admin/autos/autos.js"></script>
 </body>
