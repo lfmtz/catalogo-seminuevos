@@ -24,3 +24,33 @@ input[role=switch]:checked::after { transform:translateX(22px); }
 .enlaces a, .enlaces button { color:var(--texto-2); background:none; border:0; text-decoration:underline; }
 #aviso { margin-top:14px; min-height:24px; }
 #aviso.error { color:#f87171; }
+
+/* ---------- Autos particulares ---------- */
+h2 { font-size:17px; margin-top:12px; }
+h2 small, label small { color:var(--texto-2); font-weight:400; font-size:13px; }
+form label:not(.secundario) { display:flex; flex-direction:column; gap:4px; font-size:14px; }
+input:not([type]), select, textarea { font:inherit; color:inherit; background:var(--tarjeta); border:1px solid var(--linea); border-radius:12px; padding:11px 12px; width:100%; }
+.dos { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.botones { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.secundario { display:block; text-decoration:none; text-align:center; border:1px dashed var(--ambar); color:var(--ambar); border-radius:12px; padding:14px 8px; cursor:pointer; position:relative; }
+.secundario input { position:absolute; inset:0; opacity:0; width:100%; cursor:pointer; }
+#fotos { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+#fotos:empty { display:none; }
+#fotos li { display:flex; flex-direction:column; gap:4px; text-align:center; }
+#fotos img { width:100%; aspect-ratio:4/3; object-fit:cover; border-radius:10px; }
+#fotos small { color:var(--verde); }
+#fotos button, .auto button { background:var(--tarjeta); color:var(--texto); border:1px solid var(--linea); border-radius:8px; padding:6px 10px; }
+.auto { display:flex; align-items:center; justify-content:space-between; gap:12px; background:var(--tarjeta); border:1px solid var(--linea); border-radius:14px; padding:12px 14px; }
+main > h2 { margin:24px 0 10px; }
+.alerta { color:var(--ambar); margin-bottom:12px; }
+main > .enlaces { margin-bottom:16px; }
+
+.columna-lista h2 { margin:24px 0 10px; }
+
+/* ---------- Laptop: formulario a la izquierda y publicados a la derecha ---------- */
+@media (min-width:900px) {
+  .particulares main { max-width:1040px; display:grid; grid-template-columns:minmax(0,3fr) minmax(0,2fr); column-gap:40px; align-items:start; }
+  .particulares main > .enlaces, .particulares main > h1, .particulares main > .alerta { grid-column:1 / -1; }
+  .particulares #fotos { grid-template-columns:repeat(5,1fr); }
+  .particulares .columna-lista h2 { margin-top:12px; }
+}

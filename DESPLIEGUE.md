@@ -178,3 +178,10 @@ Cómo funciona:
 - Mientras no exista esa columna, se muestra todo.
 - Después, una cuenta nueva queda **apagada** hasta que la enciendas.
 - Apagar no borra nada: la hoja y la tarea diaria siguen igual.
+
+### Subir autos de particulares desde el celular
+
+`https://seminuevos-catalogo.netlify.app/admin/autos/` (misma clave). Se toman o eligen de 1 a 5 fotos, se
+llenan los datos y se publica. Los datos quedan en la pestaña `Clientes`; las fotos, en Netlify Blobs
+(se reducen y se les quita la ubicación antes de subir). "Vendido" cambia el `Estado` y lo quita del catálogo.
+Las "Notas privadas" nunca salen en el catálogo.
