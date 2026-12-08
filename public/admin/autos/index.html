@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="theme-color" content="#0b0b0d">
+  <title>Autos particulares</title>
+  <link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+  <main>
+    <div class="enlaces"><a href="/admin/">‹ Agencias</a><a href="/" target="_blank" rel="noopener">Ver catálogo</a></div>
+    <h1>Autos <span>particulares</span></h1>
+    <p id="oculto" class="alerta" hidden>Ojo: "Particulares" está apagado. Enciéndelo en Agencias para que se vean.</p>
+
+    <form id="alta">
+      <h2>Fotos <small>(1 a 5, la primera es la portada)</small></h2>
+      <div class="botones">
+        <label class="secundario">Tomar foto<input id="camara" type="file" accept="image/*" capture="environment"></label>
+        <label class="secundario">De la galería<input id="galeria" type="file" accept="image/*" multiple></label>
+      </div>
+      <ul id="fotos"></ul>
+
+      <h2>Datos</h2>
+      <label>Marca<input name="marca" required maxlength="30" placeholder="Honda"></label>
+      <label>Modelo<input name="modelo" required maxlength="40" placeholder="Civic"></label>
+      <div class="dos">
+        <label>Año<input name="anio" required inputmode="numeric" pattern="\d{4}" maxlength="4" placeholder="2019"></label>
+        <label>Versión<input name="version" maxlength="60" placeholder="2.0 Ex"></label>
+      </div>
+      <div class="dos">
+        <label>Precio<input name="precio" required inputmode="numeric" placeholder="245000"></label>
+        <label>Kilómetros<input name="km" required inputmode="numeric" placeholder="70000"></label>
+      </div>
+      <div class="dos">
+        <label>Transmisión<select name="transmision"><option value="">Sin dato</option><option>Automática</option><option>Manual</option><option>CVT</option></select></label>
+        <label>Motor<input name="motor" maxlength="20" placeholder="2.0"></label>
+      </div>
+      <div class="dos">
+        <label>Pasajeros<input name="pasajeros" inputmode="numeric" maxlength="2" placeholder="5"></label>
+        <label>Forma de pago<select name="pago"><option>Contado</option><option>Contado o crédito</option></select></label>
+      </div>
+      <label>Notas privadas <small>(dueño, teléfono; no salen en el catálogo)</small><textarea name="notas" rows="3" maxlength="500"></textarea></label>
+      <button type="submit" id="publicar" class="principal">Publicar auto</button>
+    </form>
+
+    <p id="aviso" role="status">Cargando…</p>
+
+    <h2>Ya publicados</h2>
+    <ul id="lista"></ul>
+  </main>
+  <script src="/admin/autos/autos.js"></script>
+</body>
+</html>

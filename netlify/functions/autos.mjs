@@ -9,7 +9,7 @@ import { estaVisible, nombreDeCuenta } from "../lib/visibles.mjs";
 const ID_HOJA_DEFAULT = "16yCHGb2Fn1t0cWDZOZrOQ9xoRavgGV3opocBjbtC0zU";
 const CACHE_MS = 5 * 60 * 1000; // la hoja cambia una vez al día; 5 min de caché basta
 
-let cache = { agencia: null, clientes: null, hora: 0 };
+let cache = { agencia: null, hora: 0 };
 
 const pideCodigo = () => ["si", "sí", "true", "1"].includes(String(process.env.PEDIR_CODIGO || "").trim().toLowerCase());
 
@@ -18,32 +18,26 @@ export default async (req) => {
   if (conCodigo && !sesionValida(req)) return json({ error: "Necesitas el código de acceso" }, 401);
 
   try {
+    const idHoja = process.env.SHEET_ID || ID_HOJA_DEFAULT;
     if (!cache.agencia || Date.now() - cache.hora > CACHE_MS) {
-      const idHoja = process.env.SHEET_ID || ID_HOJA_DEFAULT;
-      const pestanaClientes = process.env.SHEET_TAB_CLIENTES || "Clientes";
-      const opcional = (rango) =>
-        leerHoja(idHoja, rango).catch((e) => {
-          console.warn(`Rango "${rango}" no disponible:`, e.message);
-          return [];
-        });
-      const [agencia, clientes] = await Promise.all([
-        // Pestaña de Mercado Libre (obligatoria)
-        leerHoja(idHoja, `${process.env.SHEET_TAB || "Hoja 1"}!A1:Z500`),
-        // Pestaña de autos de clientes (opcional: si no existe, se ignora)
-        opcional(`${pestanaClientes}!A1:Z300`),
-      ]);
-      cache = { agencia, clientes, hora: Date.now() };
+      // Pestaña de Mercado Libre (obligatoria)
+      cache = { agencia: await leerHoja(idHoja, `${process.env.SHEET_TAB || "Hoja 1"}!A1:Z500`), hora: Date.now() };
     }
+    // Pestaña de autos de particulares: sin caché, para que lo subido en /admin salga enseguida.
+    const clientes = await leerHoja(idHoja, `${process.env.SHEET_TAB_CLIENTES || "Clientes"}!A1:Z300`).catch((e) => {
+      console.warn("Pestaña de clientes no disponible:", e.message);
+      return [];
+    });
     // La pestaña "Cuentas" se lee cada vez (sin caché) para que lo apagado en /admin se aplique ya.
     // Si falla la lectura se responde error: es preferible a mostrar una agencia apagada.
-    const cuentas = await leerHoja(process.env.SHEET_ID || ID_HOJA_DEFAULT, "Cuentas!A1:Z100").catch((e) => {
+    const cuentas = await leerHoja(idHoja, "Cuentas!A1:Z100").catch((e) => {
       if (e.codigo === "hoja_400") return []; // la pestaña no existe: se muestra todo
       throw e;
     });
     const letras = letrasDeCuentas(cuentas);
     // Los autos ocultos se quitan aquí, en el servidor: nunca llegan al navegador.
     // Los campos internos "fila" y "cuenta" tampoco se mandan.
-    const autos = [...filasAAutos(cache.agencia, "agencia", letras), ...filasAAutos(cache.clientes, "cliente")]
+    const autos = [...filasAAutos(cache.agencia, "agencia", letras), ...filasAAutos(clientes, "cliente")]
       .filter((a) => estaVisible(cuentas, nombreDeCuenta(a)))
       .map(({ fila, cuenta, ...a }) => ({ ...a, orden: fila }));
     const cuerpo = { autos, actualizado: new Date(cache.hora).toISOString(), conCodigo };
