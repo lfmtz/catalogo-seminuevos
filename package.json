@@ -20,6 +20,7 @@
   },
   "homepage": "https://github.com/lfmtz/catalogo-seminuevos#readme",
   "dependencies": {
+    "@netlify/functions": "^3.1.10",
     "express": "^5.2.1",
     "multer": "^2.2.0"
   }

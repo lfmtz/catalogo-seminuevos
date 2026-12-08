@@ -1,0 +1,26 @@
+:root { --fondo:#0b0b0d; --tarjeta:#141417; --linea:rgba(255,255,255,.12); --texto:#f4f4f5; --texto-2:#a1a1aa; --ambar:#f5a524; --verde:#22c55e; color-scheme:dark; }
+* { box-sizing:border-box; margin:0; }
+[hidden] { display:none !important; }
+body { background:var(--fondo); color:var(--texto); font:16px/1.5 system-ui,sans-serif; }
+main { max-width:440px; margin:0 auto; padding:32px 16px; }
+h1 { font-size:26px; margin-bottom:20px; }
+h1 span { color:var(--ambar); }
+form { display:flex; flex-direction:column; gap:12px; }
+p { color:var(--texto-2); }
+input[type=password] { font:inherit; color:inherit; background:var(--tarjeta); border:1px solid var(--linea); border-radius:12px; padding:12px 14px; }
+button { font:inherit; cursor:pointer; }
+.principal { border:0; border-radius:12px; padding:14px; background:var(--ambar); color:#1a1000; font-weight:700; }
+.principal:disabled { opacity:.4; cursor:default; }
+ul { list-style:none; padding:0; display:flex; flex-direction:column; gap:10px; }
+li label { display:flex; align-items:center; justify-content:space-between; gap:12px; background:var(--tarjeta); border:1px solid var(--linea); border-radius:14px; padding:14px 16px; cursor:pointer; }
+li span { display:flex; flex-direction:column; }
+li small { color:var(--texto-2); }
+input[role=switch] { appearance:none; flex:none; width:52px; height:30px; border-radius:30px; background:#3f3f46; position:relative; cursor:pointer; transition:background .15s; }
+input[role=switch]::after { content:""; position:absolute; top:3px; left:3px; width:24px; height:24px; border-radius:50%; background:#fff; transition:transform .15s; }
+input[role=switch]:checked { background:var(--verde); }
+input[role=switch]:checked::after { transform:translateX(22px); }
+:focus-visible { outline:2px solid var(--ambar); outline-offset:2px; }
+.enlaces { display:flex; justify-content:space-between; }
+.enlaces a, .enlaces button { color:var(--texto-2); background:none; border:0; text-decoration:underline; }
+#aviso { margin-top:14px; min-height:24px; }
+#aviso.error { color:#f87171; }

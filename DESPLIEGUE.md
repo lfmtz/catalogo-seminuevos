@@ -158,3 +158,23 @@ El catálogo ya muestra cada foto completa, pero no puede "alejar" una foto toma
 - Instrucción para la tarea diaria (chat de Chrome): *"Al agregar un auto nuevo, revisa la Foto 1. Si no se ve
   el auto completo (acercamiento, solo una parte, interior o llanta), escribe en 'Foto portada' el número de la
   primera foto donde sí se vea completo, de preferencia de frente-lado (3/4)."*
+
+---
+
+## Panel de administrador: mostrar u ocultar agencias
+
+Dirección: `https://seminuevos-catalogo.netlify.app/admin/`
+
+Se configura una sola vez:
+
+1. En el Google Sheet → **Compartir** → cambia la cuenta `lector-catalogo@…` de **Lector** a **Editor**.
+2. En Netlify → **Environment variables** → agrega `ADMIN_CLAVE` (mínimo 10 caracteres; no la compartas
+   ni la escribas en el código, porque el repositorio es público).
+3. **Deploys** → **Trigger deploy**.
+
+Cómo funciona:
+
+- El ajuste se guarda en la pestaña `Cuentas`, columna `Mostrar` (`Sí` / `No`). El panel la crea al guardar.
+- Mientras no exista esa columna, se muestra todo.
+- Después, una cuenta nueva queda **apagada** hasta que la enciendas.
+- Apagar no borra nada: la hoja y la tarea diaria siguen igual.

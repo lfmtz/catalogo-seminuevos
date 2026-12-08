@@ -2,7 +2,8 @@
 // Se firma el JWT con node:crypto para no depender de librerías externas.
 import { createSign } from "node:crypto";
 
-const SCOPE = "https://www.googleapis.com/auth/spreadsheets.readonly";
+const SOLO_LECTURA = "https://www.googleapis.com/auth/spreadsheets.readonly";
+const ESCRITURA = "https://www.googleapis.com/auth/spreadsheets"; // solo la usa el panel /admin
 
 function credenciales() {
   // Opción A: pegar el JSON completo de la cuenta de servicio en GOOGLE_SERVICE_ACCOUNT_JSON.
@@ -47,18 +48,19 @@ async function detalleGoogle(r) {
   }
 }
 
-let tokenCache = { valor: null, expira: 0 };
+const tokens = {}; // un token por permiso
 
-async function obtenerToken() {
+async function obtenerToken(scope = SOLO_LECTURA) {
   const ahora = Math.floor(Date.now() / 1000);
-  if (tokenCache.valor && tokenCache.expira - 60 > ahora) return tokenCache.valor;
+  const guardado = tokens[scope];
+  if (guardado && guardado.expira - 60 > ahora) return guardado.valor;
 
   const { email, llave } = credenciales();
   const b64 = (o) => Buffer.from(JSON.stringify(o)).toString("base64url");
   const encabezado = b64({ alg: "RS256", typ: "JWT" });
   const cuerpo = b64({
     iss: email,
-    scope: SCOPE,
+    scope,
     aud: "https://oauth2.googleapis.com/token",
     iat: ahora,
     exp: ahora + 3600,
@@ -82,8 +84,8 @@ async function obtenerToken() {
     throw new ErrorCatalogo(`auth_${r.status}`, `Google rechazó la autenticación (${r.status}): ${await detalleGoogle(r)}`);
   }
   const datos = await r.json();
-  tokenCache = { valor: datos.access_token, expira: ahora + (datos.expires_in || 3600) };
-  return tokenCache.valor;
+  tokens[scope] = { valor: datos.access_token, expira: ahora + (datos.expires_in || 3600) };
+  return datos.access_token;
 }
 
 export async function leerHoja(idHoja, rango) {
@@ -99,4 +101,29 @@ export async function leerHoja(idHoja, rango) {
   }
   const datos = await r.json();
   return datos.values || [];
+}
+
+const API = "https://sheets.googleapis.com/v4/spreadsheets/";
+
+// Tamaño e id interno de una pestaña (se necesita para escribir en ella).
+export async function datosDePestana(idHoja, titulo) {
+  const token = await obtenerToken();
+  const r = await fetch(`${API}${encodeURIComponent(idHoja)}?fields=sheets.properties`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!r.ok) throw new ErrorCatalogo(`hoja_${r.status}`, `No se pudo leer la hoja (${r.status}): ${await detalleGoogle(r)}`);
+  const p = (await r.json()).sheets?.map((s) => s.properties).find((s) => s.title === titulo);
+  if (!p) throw new ErrorCatalogo("sin_pestana", `No existe la pestaña "${titulo}"`);
+  return { sheetId: p.sheetId, columnas: p.gridProperties.columnCount, filas: p.gridProperties.rowCount };
+}
+
+export async function actualizarHoja(idHoja, requests) {
+  const token = await obtenerToken(ESCRITURA);
+  const r = await fetch(`${API}${encodeURIComponent(idHoja)}:batchUpdate`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ requests }),
+  });
+  // 403 = la cuenta de servicio sigue como "Lector": hay que cambiarla a "Editor".
+  if (!r.ok) throw new ErrorCatalogo(`escritura_${r.status}`, `No se pudo escribir en la hoja (${r.status}): ${await detalleGoogle(r)}`);
 }

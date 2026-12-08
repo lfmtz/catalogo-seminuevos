@@ -4,11 +4,12 @@
 import { sesionValida, json } from "../lib/sesion.mjs";
 import { leerHoja } from "../lib/google.mjs";
 import { filasAAutos, letrasDeCuentas } from "../lib/autos.mjs";
+import { estaVisible, nombreDeCuenta } from "../lib/visibles.mjs";
 
 const ID_HOJA_DEFAULT = "16yCHGb2Fn1t0cWDZOZrOQ9xoRavgGV3opocBjbtC0zU";
 const CACHE_MS = 5 * 60 * 1000; // la hoja cambia una vez al día; 5 min de caché basta
 
-let cache = { autos: null, hora: 0 };
+let cache = { agencia: null, clientes: null, hora: 0 };
 
 const pideCodigo = () => ["si", "sí", "true", "1"].includes(String(process.env.PEDIR_CODIGO || "").trim().toLowerCase());
 
@@ -17,7 +18,7 @@ export default async (req) => {
   if (conCodigo && !sesionValida(req)) return json({ error: "Necesitas el código de acceso" }, 401);
 
   try {
-    if (!cache.autos || Date.now() - cache.hora > CACHE_MS) {
+    if (!cache.agencia || Date.now() - cache.hora > CACHE_MS) {
       const idHoja = process.env.SHEET_ID || ID_HOJA_DEFAULT;
       const pestanaClientes = process.env.SHEET_TAB_CLIENTES || "Clientes";
       const opcional = (rango) =>
@@ -25,22 +26,26 @@ export default async (req) => {
           console.warn(`Rango "${rango}" no disponible:`, e.message);
           return [];
         });
-      const [agencia, clientes, cuentas] = await Promise.all([
+      const [agencia, clientes] = await Promise.all([
         // Pestaña de Mercado Libre (obligatoria)
         leerHoja(idHoja, `${process.env.SHEET_TAB || "Hoja 1"}!A1:Z500`),
         // Pestaña de autos de clientes (opcional: si no existe, se ignora)
         opcional(`${pestanaClientes}!A1:Z300`),
-        // Pestaña de cuentas de agencia y su letra para el WhatsApp (opcional)
-        opcional("Cuentas!A1:G50"),
       ]);
-      const letras = letrasDeCuentas(cuentas);
-      cache = {
-        autos: [...filasAAutos(agencia, "agencia", letras), ...filasAAutos(clientes, "cliente")],
-        hora: Date.now(),
-      };
+      cache = { agencia, clientes, hora: Date.now() };
     }
-    // Quitamos el campo interno "fila" antes de mandarlo al navegador.
-    const autos = cache.autos.map(({ fila, ...a }) => ({ ...a, orden: fila }));
+    // La pestaña "Cuentas" se lee cada vez (sin caché) para que lo apagado en /admin se aplique ya.
+    // Si falla la lectura se responde error: es preferible a mostrar una agencia apagada.
+    const cuentas = await leerHoja(process.env.SHEET_ID || ID_HOJA_DEFAULT, "Cuentas!A1:Z100").catch((e) => {
+      if (e.codigo === "hoja_400") return []; // la pestaña no existe: se muestra todo
+      throw e;
+    });
+    const letras = letrasDeCuentas(cuentas);
+    // Los autos ocultos se quitan aquí, en el servidor: nunca llegan al navegador.
+    // Los campos internos "fila" y "cuenta" tampoco se mandan.
+    const autos = [...filasAAutos(cache.agencia, "agencia", letras), ...filasAAutos(cache.clientes, "cliente")]
+      .filter((a) => estaVisible(cuentas, nombreDeCuenta(a)))
+      .map(({ fila, cuenta, ...a }) => ({ ...a, orden: fila }));
     const cuerpo = { autos, actualizado: new Date(cache.hora).toISOString(), conCodigo };
     if (conCodigo) return json(cuerpo); // con código: cada respuesta es privada, sin caché
 
@@ -50,6 +55,7 @@ export default async (req) => {
     return json(cuerpo, 200, {
       "Cache-Control": "public, max-age=60",
       "Netlify-CDN-Cache-Control": "public, durable, s-maxage=300, stale-while-revalidate=86400",
+      "Netlify-Cache-Tag": "autos", // el panel /admin borra esta copia al guardar
     });
   } catch (e) {
     console.error(e);

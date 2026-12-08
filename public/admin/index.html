@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="theme-color" content="#0b0b0d">
+  <title>Administrar catálogo</title>
+  <link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+  <main>
+    <h1>Administrar <span>catálogo</span></h1>
+
+    <form id="entrar" hidden>
+      <label for="clave">Clave de administrador</label>
+      <input id="clave" type="password" autocomplete="current-password" required>
+      <button type="submit" class="principal">Entrar</button>
+    </form>
+
+    <form id="panel" hidden>
+      <p>Enciende o apaga lo que ven tus clientes y guarda.</p>
+      <ul id="lista"></ul>
+      <p id="total"></p>
+      <button type="submit" id="guardar" class="principal" disabled>Guardar cambios</button>
+      <div class="enlaces">
+        <a href="/" target="_blank" rel="noopener">Ver catálogo</a>
+        <button type="button" id="salir">Salir</button>
+      </div>
+    </form>
+
+    <p id="aviso" role="status">Cargando…</p>
+  </main>
+  <script src="/admin/admin.js"></script>
+</body>
+</html>

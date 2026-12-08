@@ -188,6 +188,7 @@ export function filasAAutos(filas, origen = "agencia", letras = {}) {
       precio,
       km: col.km !== -1 ? numero(f[col.km]) : null,
       visto: col.visto !== -1 ? fecha(f[col.visto]) : "",
+      cuenta: esCliente ? "" : String(valor(f, col.cuenta) ?? "").trim(), // interno: no sale al navegador
       fila, // sirve para desempatar: lo agregado más abajo en la hoja es más nuevo
       fotos: ordenarFotos(colFotos.map((i) => urlFoto(f[i])), numero(valor(f, col.portada))),
       bajoPrecio:

@@ -70,3 +70,44 @@ export function json(datos, status = 200, extra = {}) {
     },
   });
 }
+
+// ---------- Sesión del panel de administrador (/admin) ----------
+// Clave propia (ADMIN_CLAVE), distinta del código de los clientes. Dura 8 horas.
+const COOKIE_ADMIN = "sesion_admin";
+const DURACION_ADMIN = 60 * 60 * 8;
+
+function claveAdmin() {
+  const c = String(process.env.ADMIN_CLAVE || "").trim();
+  if (c.length < 10) throw new Error("Falta ADMIN_CLAVE (mínimo 10 caracteres) en las variables de entorno");
+  return c;
+}
+
+const huellaAdmin = () => firmar("admin:" + claveAdmin()).slice(0, 16);
+
+export function claveAdminValida(clave) {
+  const esperada = claveAdmin();
+  return typeof clave === "string" && iguales(clave.trim(), esperada);
+}
+
+const cookieAdmin = (valor, edad) =>
+  `${COOKIE_ADMIN}=${valor}; Path=/api/admin; Max-Age=${edad}; HttpOnly; Secure; SameSite=Strict`;
+
+export function crearCookieAdmin() {
+  const valor = `${Math.floor(Date.now() / 1000) + DURACION_ADMIN}.${huellaAdmin()}`;
+  return cookieAdmin(`${valor}.${firmar("adm." + valor)}`, DURACION_ADMIN);
+}
+
+export const borrarCookieAdmin = () => cookieAdmin("", 0);
+
+export function sesionAdminValida(req) {
+  try {
+    const par = (req.headers.get("cookie") || "").split(/;\s*/).find((c) => c.startsWith(COOKIE_ADMIN + "="));
+    if (!par) return false;
+    const [expira, huella, firma] = par.slice(COOKIE_ADMIN.length + 1).split(".");
+    if (!expira || !huella || !firma) return false;
+    if (!iguales(firma, firmar(`adm.${expira}.${huella}`))) return false;
+    return Number(expira) > Date.now() / 1000 && iguales(huella, huellaAdmin());
+  } catch {
+    return false;
+  }
+}
