@@ -3,8 +3,9 @@
 // Para volver a pedir código: en Netlify, variable PEDIR_CODIGO = si (y CODIGO_ACCESO con el código).
 import { sesionValida, json } from "../lib/sesion.mjs";
 import { leerHoja } from "../lib/google.mjs";
-import { filasAAutos, letrasDeCuentas } from "../lib/autos.mjs";
-import { estaVisible, nombreDeCuenta } from "../lib/visibles.mjs";
+import { filasAAutos, letrasDeCuentas, unirFilasAgencia } from "../lib/autos.mjs";
+import { leerFilasStellantis } from "../lib/inventario-stellantis.mjs";
+import { estaVisible, nombreDeCuenta, SIN_CUENTA } from "../lib/visibles.mjs";
 
 const ID_HOJA_DEFAULT = "16yCHGb2Fn1t0cWDZOZrOQ9xoRavgGV3opocBjbtC0zU";
 const CACHE_MS = 5 * 60 * 1000; // la hoja cambia una vez al día; 5 min de caché basta
@@ -23,6 +24,7 @@ export default async (req) => {
       // Pestaña de Mercado Libre (obligatoria)
       cache = { agencia: await leerHoja(idHoja, `${process.env.SHEET_TAB || "Hoja 1"}!A1:Z500`), hora: Date.now() };
     }
+    const stellantis = leerFilasStellantis();
     // Pestaña de autos de particulares: sin caché, para que lo subido en /admin salga enseguida.
     const clientes = await leerHoja(idHoja, `${process.env.SHEET_TAB_CLIENTES || "Clientes"}!A1:Z300`).catch((e) => {
       console.warn("Pestaña de clientes no disponible:", e.message);
@@ -37,7 +39,9 @@ export default async (req) => {
     const letras = letrasDeCuentas(cuentas);
     // Los autos ocultos se quitan aquí, en el servidor: nunca llegan al navegador.
     // Los campos internos "fila" y "cuenta" tampoco se mandan.
-    const autos = [...filasAAutos(cache.agencia, "agencia", letras), ...filasAAutos(clientes, "cliente")]
+    const agencia = unirFilasAgencia(cache.agencia, await stellantis,
+      (cuenta) => estaVisible(cuentas, String(cuenta || "").trim() || SIN_CUENTA));
+    const autos = [...filasAAutos(agencia, "agencia", letras), ...filasAAutos(clientes, "cliente")]
       .filter((a) => estaVisible(cuentas, nombreDeCuenta(a)))
       .map(({ fila, cuenta, ...a }) => ({ ...a, orden: fila }));
     const cuerpo = { autos, actualizado: new Date(cache.hora).toISOString(), conCodigo };

@@ -2,12 +2,15 @@
 //   GET  /api/admin                              → cuentas, cuántos autos tienen y si se muestran
 //   POST /api/admin {accion:"entrar", clave}     → abre sesión
 //   POST /api/admin {accion:"guardar", cambios}  → { "Grupo Kasa": false, ... }
+//   POST /api/admin {accion:"actualizar-stellantis"} → actualiza el inventario de la agencia
 //   POST /api/admin {accion:"salir"}
 import { purgeCache } from "@netlify/functions";
 import { claveAdminValida, crearCookieAdmin, borrarCookieAdmin, sesionAdminValida, json } from "../lib/sesion.mjs";
 import { leerHoja, datosDePestana, actualizarHoja } from "../lib/google.mjs";
-import { filasAAutos } from "../lib/autos.mjs";
-import { estaVisible, nombreDeCuenta, peticionesDeGuardado, PARTICULARES } from "../lib/visibles.mjs";
+import { filasAAutos, unirFilasAgencia } from "../lib/autos.mjs";
+import { actualizarStellantis, leerFilasStellantis } from "../lib/inventario-stellantis.mjs";
+import { CUENTA_STELLANTIS } from "../lib/fuente-stellantis.mjs";
+import { estaVisible, filaDeCuenta, nombreDeCuenta, peticionesDeGuardado, PARTICULARES, SIN_CUENTA } from "../lib/visibles.mjs";
 
 const ID_HOJA_DEFAULT = "16yCHGb2Fn1t0cWDZOZrOQ9xoRavgGV3opocBjbtC0zU";
 const pausa = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -15,12 +18,16 @@ const idHoja = () => process.env.SHEET_ID || ID_HOJA_DEFAULT;
 const leerCuentas = () => leerHoja(idHoja(), "Cuentas!A1:Z100");
 
 async function resumen(cuentas) {
-  const [agencia, clientes] = await Promise.all([
+  const [agencia, clientes, stellantis] = await Promise.all([
     leerHoja(idHoja(), `${process.env.SHEET_TAB || "Hoja 1"}!A1:Z500`),
     leerHoja(idHoja(), `${process.env.SHEET_TAB_CLIENTES || "Clientes"}!A1:Z300`).catch(() => []),
+    leerFilasStellantis(),
   ]);
+  const filas = unirFilasAgencia(agencia, stellantis,
+    (cuenta) => estaVisible(cuentas, String(cuenta || "").trim() || SIN_CUENTA));
   const total = new Map();
-  filasAAutos(agencia, "agencia").forEach((a) => total.set(nombreDeCuenta(a), (total.get(nombreDeCuenta(a)) || 0) + 1));
+  if (filaDeCuenta(cuentas, CUENTA_STELLANTIS) !== -1) total.set(CUENTA_STELLANTIS, 0);
+  filasAAutos(filas, "agencia").forEach((a) => total.set(nombreDeCuenta(a), (total.get(nombreDeCuenta(a)) || 0) + 1));
   total.set(PARTICULARES, filasAAutos(clientes, "cliente").length);
   return [...total].map(([nombre, autos]) => ({ nombre, autos, visible: estaVisible(cuentas, nombre) }));
 }
@@ -50,6 +57,16 @@ export default async (req) => {
     if (cuerpo.accion === "salir") return json({ ok: true }, 200, { "Set-Cookie": borrarCookieAdmin() });
 
     if (!sesionAdminValida(req)) return json({ error: "Tu sesión venció. Escribe tu clave otra vez." }, 401);
+    if (cuerpo.accion === "actualizar-stellantis") {
+      try {
+        const resultado = await actualizarStellantis();
+        if (resultado.enCurso) return json({ error: "Stellantis ya se está actualizando." }, 409);
+        return json({ ok: true, ...resultado });
+      } catch (error) {
+        console.error("Falló la actualización manual de Stellantis:", error.message);
+        return json({ error: "No se pudo actualizar Stellantis. Se conserva la última copia." }, 502);
+      }
+    }
     if (cuerpo.accion !== "guardar") return json({ error: "Acción desconocida" }, 400);
 
     // Solo se aceptan nombres de cuentas que existen en la hoja y valores Sí/No.

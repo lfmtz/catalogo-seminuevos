@@ -93,11 +93,12 @@ const verdadero = (v) => ["si", "sí", "true", "1", "x", "verdadero"].includes(n
 export function partirTitulo(titulo) {
   const palabras = String(titulo).trim().split(/\s+/);
   const primera = palabras[0] || "";
-  const marca =
-    MARCAS_ESPECIALES[normalizar(primera)] ||
-    primera.charAt(0).toUpperCase() + primera.slice(1).toLowerCase();
+  const marcaCompuesta = ["alfa romeo", "land rover"].includes(normalizar(palabras.slice(0, 2).join(" ")));
+  const marca = marcaCompuesta
+    ? palabras.slice(0, 2).map((p) => p[0].toUpperCase() + p.slice(1).toLowerCase()).join(" ")
+    : MARCAS_ESPECIALES[normalizar(primera)] || primera.charAt(0).toUpperCase() + primera.slice(1).toLowerCase();
 
-  const resto = palabras.slice(1);
+  const resto = palabras.slice(marcaCompuesta ? 2 : 1);
   const iAnio = resto.findIndex((p) => /^(19[89]\d|20[0-4]\d)$/.test(p));
   const anio = iAnio === -1 ? null : Number(resto[iAnio]);
   const modelo = (iAnio === -1 ? resto.slice(0, 1) : resto.slice(0, iAnio)).join(" ");
@@ -122,11 +123,8 @@ export function letrasDeCuentas(filas) {
   return letras;
 }
 
-export function filasAAutos(filas, origen = "agencia", letras = {}) {
-  if (!filas.length) return [];
-  const esCliente = origen === "cliente";
-  const enc = filas[0];
-  const col = {
+function columnasDeAutos(enc) {
+  return {
     id: buscarColumna(enc, "id publicacion", "id"),
     titulo: buscarColumna(enc, "titulo"),
     precio: buscarColumna(enc, "precio (mxn)", "precio"),
@@ -144,6 +142,50 @@ export function filasAAutos(filas, origen = "agencia", letras = {}) {
     transmision: buscarColumna(enc, "transmision"),
     pasajeros: buscarColumna(enc, "pasajeros", "numero de pasajeros", "asientos"),
   };
+}
+
+function claveDeAuto(titulo, valorKm) {
+  const km = /\d/.test(String(valorKm ?? "")) ? numero(valorKm) : null;
+  const { marca, modelo, anio } = partirTitulo(titulo);
+  if (!marca || !modelo || !anio || km == null) return "";
+  const limpiar = (valor) => normalizar(valor).replace(/[^a-z0-9]/g, "");
+  return [limpiar(marca), limpiar(modelo), anio, km].join("|");
+}
+
+// Alinea las filas de Stellantis con las columnas de Hoja 1 y da prioridad a la publicación visible de la hoja.
+export function unirFilasAgencia(agencia, stellantis, cuentaVisible) {
+  if (!stellantis.length) return agencia;
+  if (!agencia.length) return stellantis;
+  const encabezados = [...agencia[0]];
+  const columnasHoja = columnasDeAutos(encabezados);
+  const columnasFuente = columnasDeAutos(stellantis[0]);
+  const enHoja = new Set();
+  for (const fila of agencia.slice(1)) {
+    if (normalizar(fila[columnasHoja.estado]) !== "activa" || !cuentaVisible(fila[columnasHoja.cuenta])) continue;
+    const clave = claveDeAuto(fila[columnasHoja.titulo], fila[columnasHoja.km]);
+    if (clave) enHoja.add(clave);
+  }
+
+  const posiciones = stellantis[0].map((nombre, i) => {
+    const campo = Object.keys(columnasFuente).find((k) => columnasFuente[k] === i);
+    const posicion = campo ? columnasHoja[campo] : encabezados.findIndex((h) => normalizar(h) === normalizar(nombre));
+    return posicion === -1 ? encabezados.push(nombre) - 1 : posicion;
+  });
+  const nuevas = stellantis.slice(1)
+    .filter((f) => !enHoja.has(claveDeAuto(f[columnasFuente.titulo], f[columnasFuente.km])))
+    .map((fila) => {
+      const alineada = [];
+      posiciones.forEach((columna, i) => { alineada[columna] = fila[i]; });
+      return alineada;
+    });
+  return [encabezados, ...agencia.slice(1), ...nuevas];
+}
+
+export function filasAAutos(filas, origen = "agencia", letras = {}) {
+  if (!filas.length) return [];
+  const esCliente = origen === "cliente";
+  const enc = filas[0];
+  const col = columnasDeAutos(enc);
   const valor = (f, i) => (i !== -1 ? f[i] : "");
   const colFotos = enc
     .map((h, i) => (/^foto\s*\d+$/.test(normalizar(h)) ? i : -1))

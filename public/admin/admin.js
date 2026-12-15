@@ -94,6 +94,27 @@ $("#panel").addEventListener("submit", async (ev) => {
   aviso(d.alInstante ? "Guardado. Se ve en el catálogo en un minuto aproximadamente." : "Guardado. Puede tardar unos minutos en verse.");
 });
 
+$("#actualizar-stellantis").addEventListener("click", async (ev) => {
+  const boton = ev.currentTarget;
+  boton.disabled = true;
+  aviso("Actualizando inventario de Stellantis…");
+  try {
+    const d = await api({ accion: "actualizar-stellantis" });
+    if (d.status === 401) return mostrarEntrada(d.error);
+    if (!d.ok) return aviso(d.error || "No se pudo actualizar Stellantis.", true);
+    const resumen = await api().catch(() => null);
+    if (resumen?.ok && $("#guardar").disabled && !$("#panel").hidden) pintar(resumen.cuentas);
+    const inventario = d.autos === 1 ? "1 auto" : `${d.autos} autos`;
+    aviso(d.alInstante
+      ? `Stellantis actualizado. Se guardaron ${inventario}.`
+      : `Stellantis actualizado. Se guardaron ${inventario} y el catálogo puede tardar unos minutos en reflejarlo.`);
+  } catch {
+    aviso("Sin conexión. No se pudo confirmar la actualización.", true);
+  } finally {
+    boton.disabled = false;
+  }
+});
+
 $("#salir").addEventListener("click", async () => {
   await api({ accion: "salir" }).catch(() => {});
   mostrarEntrada();
