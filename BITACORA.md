@@ -19,6 +19,25 @@ sus cambios. Así quien siga sabe qué páginas y elementos se tocaron. Ver regl
 
 ---
 
+### 2026-12-15 · Claude · rama claude/busy-cannon-8a1mgt (solo evaluación, sin código)
+**Pedido de Luis:** Tomar el inventario de la página de su agencia: https://stellazaragoza.com.mx/seminuevos/
+**Páginas:** ninguna del catálogo (evaluación).
+**Hallazgos:**
+- **No hay feed ni API pública**: no es WordPress (`/wp-json/` 404), sin `/feed/`; el `sitemap.xml` solo lista la portada de seminuevos.
+- La página se arma **en el servidor**: el HTML ya trae los autos (24 al 15-dic, todos en una sola página, sin paginación).
+- `robots.txt` solo bloquea `/info/`; la sección de seminuevos está permitida.
+- Inventario y fotos vienen de la plataforma **Maxipública** (fotos en `https://s3.amazonaws.com/stg01maxiaublica/uploads/...`, públicas).
+- **Tarjeta del listado**: marca y modelo ("Ram Ram 1500"), año, precio ("$650,000"), km ("11,752 kms"), transmisión, carrocería
+  ("Pick Up"), distribuidor ("Stellantis Zaragoza"), varias fotos y enlace de detalle
+  `/seminuevos/<id>/<marca-modelo>/<año>/`.
+- **Ficha de detalle**: versión ("4p tradesman crew cab v6/3.6 aut 4x4"), motor ("3.6 L 6 cilindros"), transmisión, km, carrocería,
+  número de puertas, colores, estado/ciudad (Iztacalco) y fecha de alta. **No muestra número de serie (VIN).** No trae pasajeros.
+**Opciones:** (1) que la tarea diaria de Chrome lea la página y escriba en `Hoja 1` con `Cuenta` = "Stellantis Zaragoza" (sin cambiar
+código); (2) una función de Netlify que lea el HTML desde el servidor (automático, pero se rompe si la agencia cambia su página);
+(3) pedir a la agencia o a Maxipública un feed/exportación del inventario (lo más estable).
+**Pendiente:** que Luis elija la opción.
+**Commit(s):** (este commit)
+
 ### 2026-12-15 · Claude · rama claude/busy-cannon-8a1mgt
 **Pedido de Luis:** Preparar una guía para que Codex y Antigravity puedan trabajar el proyecto y dejen rastro de cada cambio.
 **Páginas:** ninguna (solo documentación).

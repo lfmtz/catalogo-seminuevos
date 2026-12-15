@@ -102,6 +102,6 @@ DESPLIEGUE.md                ← guía para Luis (Netlify, Google, columnas, pan
 
 - Pasar la vitrina animada del ejemplo Noir al catálogo principal, si Luis la aprueba.
 - Catálogo para una compañera (solo Chevrolet, blanco con azul): faltan sus datos (nombre, WhatsApp, cuentas).
-- Inventario desde la página web de la agencia: falta el link para evaluar si tiene feed (XML/JSON) o se lee con la tarea de Chrome.
+- Inventario de la página de la agencia (https://stellazaragoza.com.mx/seminuevos/): evaluada el 15-dic, sin feed; ver BITACORA.md. Falta que Luis elija la opción.
 - Pasar la versión nueva a `main`.
 - Asistente de preguntas frecuentes de reglas (sin IA) y formulario de solicitud/cita: Luis pasará las preguntas.
