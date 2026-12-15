@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { analizarListado, analizarFicha, descargarStellantis } from "../netlify/lib/fuente-stellantis.mjs";
-import { crearCopiaStellantis } from "../netlify/lib/inventario-stellantis.mjs";
+import { crearCopiaStellantis, normalizarMotoresStellantis } from "../netlify/lib/inventario-stellantis.mjs";
 import { filasAAutos, letrasDeCuentas, unirFilasAgencia } from "../netlify/lib/autos.mjs";
 
 const fixture = (nombre) => readFile(new URL("./fixtures/" + nombre + ".html", import.meta.url), "utf8");
@@ -102,4 +102,12 @@ test("limita las fichas en paralelo y devuelve las tarjetas al agotarse el tiemp
   assert.equal(abiertas, 3);
   assert.equal(autos.length, 4);
   assert.ok(autos.every((auto) => auto.precio === 650000 && auto.fotos.length === 5));
+});
+
+test("muestra solo la cilindrada si la copia de Stellantis indica cero cilindros", () => {
+  const motores = ["1.6 L 0 cilindros", "Turbo 2,0 litros 0 CILINDROS", "3.6 L 6 cilindros", "8.0 L 10 cilindros", "0 cilindros"];
+  const copia = crearCopiaStellantis(motores.map((motor, i) => ({ ...ram, id: String(i + 1), motor })), null, fecha);
+  const autos = filasAAutos(normalizarMotoresStellantis(copia.filas));
+  assert.deepEqual(autos.map((auto) => auto.motor), ["1.6 L", "2,0 L", "3.6 L 6 cilindros", "8.0 L 10 cilindros", ""]);
+  assert.deepEqual(filasAAutos(copia.filas).map((auto) => auto.motor), motores);
 });

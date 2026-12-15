@@ -19,6 +19,16 @@ sus cambios. Así quien siga sabe qué páginas y elementos se tocaron. Ver regl
 
 ---
 
+### 2026-12-15 · Codex · rama codex/cilindrada-stellantis
+**Pedido de Luis:** Mostrar solo la cilindrada cuando Stellantis Zaragoza devuelve cero cilindros, como en el Volkswagen T-Cross.
+**Páginas:** `/`, incluida la respuesta de `/api/autos`.
+**Elementos:** Tarjeta de auto › motor en la ficha.
+**Archivos y funciones:** `netlify/lib/inventario-stellantis.mjs` › `normalizarMotoresStellantis()` y `leerFilasStellantis()`. `tests/stellantis.test.mjs` › prueba de cilindrada.
+**Qué cambió:** Al leer la copia de Stellantis se muestra solo la cilindrada si el campo de motor declara cero cilindros. Funciona también con los autos que ya estaban guardados en Blobs. El inventario de la hoja conserva su tratamiento habitual.
+**Cómo se probó:** `node --test` con una copia de Blobs en memoria. Se verificó el caso del T-Cross, la separación del dato incorrecto con distintos formatos y motores con un número válido de cilindros.
+**Pendiente / sin probar:** Comprobar el T-Cross en el catálogo publicado tras el despliegue.
+**Commit(s):** (este commit)
+
 ### 2026-12-15 · Codex · rama codex/inventario-stellantis
 **Pedido de Luis:** Cargar el inventario de Stellantis Zaragoza todos los días y permitir una actualización manual desde el panel.
 **Páginas:** `/` y `/admin/`.

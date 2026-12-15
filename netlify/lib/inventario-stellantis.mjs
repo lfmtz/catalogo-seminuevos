@@ -16,6 +16,20 @@ function store(signal) {
   });
 }
 
+export function normalizarMotoresStellantis(filas) {
+  const [encabezados, ...autos] = filas;
+  const columna = encabezados?.indexOf("Motor") ?? -1;
+  if (columna === -1) return filas;
+  return [encabezados, ...autos.map((fila) => {
+    const motor = String(fila[columna] ?? "");
+    if (!/\b0\s+cilindros?\b/i.test(motor)) return fila;
+    const litros = motor.match(/\b(\d+(?:[.,]\d+)?)\s*l(?:itros?)?\b/i);
+    const corregida = [...fila];
+    corregida[columna] = litros ? litros[1] + " L" : "";
+    return corregida;
+  })];
+}
+
 export async function leerFilasStellantis() {
   if (Date.now() < cache.vence) return cache.filas;
   try {
@@ -24,7 +38,7 @@ export async function leerFilasStellantis() {
       throw new Error("Formato de inventario inválido");
     }
     cache = {
-      filas: copia?.filas || [],
+      filas: normalizarMotoresStellantis(copia?.filas || []),
       vence: Date.now() + (copia ? CACHE_MS : 30_000),
     };
     return cache.filas;
