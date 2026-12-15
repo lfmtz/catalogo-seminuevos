@@ -185,3 +185,32 @@ Cómo funciona:
 llenan los datos y se publica. Los datos quedan en la pestaña `Clientes`; las fotos, en Netlify Blobs
 (se reducen y se les quita la ubicación antes de subir). "Vendido" cambia el `Estado` y lo quita del catálogo.
 Las "Notas privadas" nunca salen en el catálogo.
+
+
+## Inventario de Stellantis Zaragoza
+
+Cada día a las **7:00 a. m. de la Ciudad de México** (13:00 UTC), la función programada
+`actualizar-stellantis` lee [el listado de seminuevos](https://stellazaragoza.com.mx/seminuevos/) y
+completa motor y versión con las fichas. Abre hasta tres fichas a la vez. Si las fichas tardan
+demasiado, publica los datos del listado y conserva los detalles ya conocidos para esos IDs.
+
+La función guarda el inventario en Netlify Blobs, tienda `fuentes`, clave `stellantis-zaragoza`.
+Conserva la primera fecha vista y registra las rebajas por ID. Los autos que desaparecen del
+listado dejan de publicarse. Si el listado está vacío o más de la mitad de los autos carecen
+de precio o fotos, se conserva la última lectura válida. Si la API del catálogo no puede leer
+la copia de Blobs, sigue sirviendo el inventario de Google Sheets.
+
+El catálogo combina ambas fuentes y da preferencia a una publicación visible de `Hoja 1`
+cuando coinciden marca, modelo, año y kilometraje. En `Cuentas`, la fila **Stellantis Zaragoza**
+controla la visibilidad y aporta la letra **S** para las referencias de WhatsApp `S-SZ…`.
+
+Entra a **/admin/** con tu clave y pulsa **Actualizar Stellantis ahora** para pedir una
+actualización manual. Usa el mismo lector que la corrida diaria. Al guardar, Netlify invalida
+la etiqueta de caché `autos`. Una instancia que conserve la copia en memoria puede tardar
+unos minutos en mostrar el cambio.
+
+Si la agencia cambia el HTML, revisa los registros de `actualizar-stellantis` en Netlify.
+Ajusta `analizarListado()` o `analizarFicha()` en `netlify/lib/fuente-stellantis.mjs`,
+actualiza los ejemplos recortados de `tests/fixtures/` y corre `node --test`. Para comprobar
+la función en local, usa `netlify dev` e invoca `netlify functions:invoke actualizar-stellantis`
+en otra terminal. La programación automática se ejecuta en el despliegue publicado.

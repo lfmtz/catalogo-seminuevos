@@ -19,6 +19,16 @@ sus cambios. Así quien siga sabe qué páginas y elementos se tocaron. Ver regl
 
 ---
 
+### 2026-12-15 · Codex · rama codex/inventario-stellantis
+**Pedido de Luis:** Cargar el inventario de Stellantis Zaragoza todos los días y permitir una actualización manual desde el panel.
+**Páginas:** `/` y `/admin/`.
+**Elementos:** Tarjetas de agencia, fotos, ficha, financiamiento, referencia de WhatsApp, interruptor por cuenta y botón «Actualizar Stellantis ahora».
+**Archivos y funciones:** `netlify/lib/fuente-stellantis.mjs` › `analizarListado()`, `analizarFicha()`, `descargarStellantis()`, `filaStellantis()`. `netlify/lib/inventario-stellantis.mjs` › `crearCopiaStellantis()`, `actualizarStellantis()`, `leerFilasStellantis()`. `netlify/functions/actualizar-stellantis.mjs` › tarea diaria. `netlify/functions/admin.mjs` › `resumen()` y POST con acción `actualizar-stellantis`. `netlify/functions/autos.mjs` y `netlify/lib/autos.mjs` › `unirFilasAgencia()`, `partirTitulo()`. `public/admin/index.html`, `admin.js` y `admin.css` › `#actualizar-stellantis`. Dependencias en `package.json` y `package-lock.json`, ejemplos y pruebas en `tests/`, guía en `DESPLIEGUE.md`.
+**Qué cambió:** Netlify lee la agencia a las 7:00 a. m. de CDMX y guarda una copia con historial por ID en Blobs. El catálogo reutiliza el formato de `Hoja 1` y el panel ofrece una actualización manual sin escribir el inventario en Google Sheets. El lector corrige el sufijo erróneo de cuatro enlaces de Peugeot y acepta la galería S3 alterna de la agencia cuando la ruta incluye el ID exacto del auto.
+**Cómo se probó:** Seis pruebas con `node --test`. La página real entregó 25 autos, todos con fotos, motor y versión. Netlify Dev con Blobs local y Sheets simulado devolvió 401 sin sesión y guardó 25 autos con sesión en cerca de 2 s usando el HTML capturado. También se invocó la función programada en local y se comprobó que apagar la cuenta oculta los 25 autos. La API devolvió cinco fotos, motor, financiamiento y la referencia `S-SZ15062` para la RAM.
+**Pendiente / sin probar:** La revisión visual a 390 px y en computadora quedó pendiente por el arranque de los navegadores automatizados y el acceso del navegador integrado al servidor local. Falta comprobar la programación y la purga de CDN en el despliegue publicado con el Sheet real.
+**Commit(s):** (este commit)
+
 ### 2026-12-15 · Claude · rama claude/busy-cannon-8a1mgt (solo evaluación, sin código)
 **Pedido de Luis:** Tomar el inventario de la página de su agencia: https://stellazaragoza.com.mx/seminuevos/
 **Páginas:** ninguna del catálogo (evaluación).
