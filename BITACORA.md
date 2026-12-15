@@ -36,7 +36,9 @@ sus cambios. Así quien siga sabe qué páginas y elementos se tocaron. Ver regl
 código); (2) una función de Netlify que lea el HTML desde el servidor (automático, pero se rompe si la agencia cambia su página);
 (3) pedir a la agencia o a Maxipública un feed/exportación del inventario (lo más estable).
 **Pendiente:** que Luis elija la opción.
-**Commit(s):** (este commit)
+**Decisión de Luis (15-dic):** no pedir feed a la agencia; **lector automático diario** (opción 2), lo programa Codex en la rama
+`codex/inventario-stellantis`. Claude agregó en la hoja, pestaña `Cuentas`, la fila **"Stellantis Zaragoza"**, letra **S**, `Mostrar` = Sí.
+**Commit(s):** d7fefe5 y el siguiente
 
 ### 2026-12-15 · Claude · rama claude/busy-cannon-8a1mgt
 **Pedido de Luis:** Preparar una guía para que Codex y Antigravity puedan trabajar el proyecto y dejen rastro de cada cambio.
